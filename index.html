@@ -28,7 +28,8 @@
 /* V5 continuous owner assignment */
 .bulk-bar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px;margin:0 0 8px;border:1px solid #41536b;border-radius:8px;background:#142030}.bulk-bar.active{border-color:#ffdc4a;background:#332e1c}.bulk-check{display:inline-flex;gap:6px;align-items:center;font-weight:800;white-space:nowrap;font-size:13px;cursor:pointer}.bulk-check input{width:18px;height:18px;accent-color:#ffdc4a;margin:0}.bulk-bar select{min-width:116px;max-width:100%;padding:6px;font-size:12px}.bulk-bar select:disabled{opacity:.5}.bulk-status{flex:1 1 100%;font-size:11px;line-height:1.5;color:var(--muted)}.bulk-bar.active .bulk-status{color:#fff1a3}.bulk-swatch{width:14px;height:14px;display:inline-block;border:1px solid #8797aa;border-radius:3px}.bulk-detail{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.bulk-detail .bulk-check{display:inline-flex;align-items:center;margin:0;color:#f1f5fa}.bulk-detail .sub{flex-basis:100%;margin:0}.bulk-ready .tile{cursor:crosshair}
 
-/* V6 export dialog */
+/* V7 export dialog */
+.export-options .exp-dashboard-option{grid-column:1/-1;border-color:#82c8ba;background:#163b39;color:#d7f4ee}#expDashboardHint{margin:4px 0 12px;line-height:1.5}
 .export-dialog{width:min(960px,calc(100% - 16px));max-height:94dvh}
 .export-mode-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .export-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #405269;border-radius:999px;background:#111c29;font-size:12px;font-weight:700;color:#dce8f7}
@@ -40,7 +41,7 @@
 
 </style></head><body><header><div class="top"><h1><small>LAST ASYLUM · TERRITORY PLANNER</small>영지 전략 지도</h1><div class="actions"><span class="save" id="saveStatus">자동 저장</span><button id="openExport">지도 이미지</button><button id="openOccupation">점령 정보</button><button id="exportSeqJpg">순서 JPG</button><button id="openBrief">ⓘ 작전 순서 정보</button><button id="exportJson">백업</button><button id="importJson">불러오기</button><button id="reset" class="danger">초기화</button><input type="file" id="fileInput" accept="application/json,.json" hidden></div></div><p>13 × 13 · 169개 영지 · 점령 길드 / 이동 방향 / 점령·포기 순서</p></header>
 <main class="layout"><section class="map-panel" id="mapPanel"><div class="toolbar"><div class="row"><button id="zoomOut" aria-label="축소">−</button><span class="zoom-label" id="zoomLabel">전체</span><button id="zoomIn" aria-label="확대">＋</button><button id="fit" class="primary">전체 보기</button><button id="full">전체화면</button><button id="openOccupationMap">점령 정보</button><button id="openBriefMap" aria-label="작전 순서 정보">ⓘ 순서 정보</button></div><div class="row"><label><input id="coordToggle" type="checkbox" checked> 좌표</label><label><input id="arrowToggle" type="checkbox" checked> 화살표</label><label><input id="seqToggle" type="checkbox" checked> 순번</label></div></div><div class="bulk-bar" id="bulkBar"><label class="bulk-check"><input type="checkbox" id="bulkToggle"> 한 번에 선택 (연속 점령 설정)</label><span class="bulk-swatch" id="bulkSwatch" hidden></span><select id="bulkGuild" aria-label="연속 적용할 점령 길드" disabled><option value="">길드 선택</option></select><span class="bulk-status" id="bulkStatus" role="status">체크하면 같은 길드를 여러 영지에 연속 적용할 수 있습니다.</span></div><div id="legend" class="legend"></div><div class="mode-banner" id="modeBanner"><span id="modeText"></span><button id="finishArrow">완료</button></div><div class="map-scroll" id="mapScroll"><div class="board" id="board"><div class="corner">Y/X</div><div class="axis x-axis" id="xAxis"></div><div class="axis y-axis" id="yAxis"></div><div class="grid-wrap show-coord" id="gridWrap"><div class="territories" id="territories"></div><svg class="arrows" id="arrows" viewBox="0 0 1300 1300" aria-hidden="true"></svg></div></div></div><p class="hint">X축: 왼쪽 → 오른쪽 증가 · Y축: 아래 → 위 증가 · 영지를 눌러 편집하세요. 빈 영지는 흰색, 중앙 왕성은 보라색입니다. 확대하면 정식 명칭과 전체 보너스를 확인할 수 있습니다. 점령 방향은 대각선 포함 8방향입니다.</p></section>
-<aside class="side"><div class="mobile-detail" id="mobileDetail"><section class="side-section"><div class="detail-head"><h2>영지 편집</h2><button class="mobile-close" id="closeDetail">닫기</button></div><div id="details" class="empty">지도에서 영지를 선택하면 상세 정보와 편집 메뉴가 표시됩니다.</div></section></div><section class="side-section"><h2>좌표 검색</h2><div class="search-row"><input id="search" placeholder="예: 500:500" aria-label="좌표 검색"><button id="searchBtn">이동</button></div></section><section class="side-section"><div class="detail-title"><h2>작전 순서 <span class="count" id="seqCount"></span></h2><div class="row"><button id="openBriefSide">ⓘ 정보</button><button id="clearSeq" class="danger" style="font-size:11px;padding:5px 7px">전체 삭제</button></div></div><div class="legend" style="border:0;padding-top:0"><span class="legend-item"><span class="swatch" style="background:#a4f1b2"></span>점령</span><span class="legend-item"><span class="swatch" style="background:#ff9b9b"></span>포기</span></div><div id="seqList" class="seq-list"></div><p class="sub">위·아래 버튼으로 순서를 바꾸면 지도 번호도 자동 변경됩니다. 같은 영지를 점령한 뒤 포기하는 일정도 설정할 수 있습니다.</p></section></aside></main><dialog id="briefDialog" class="brief-dialog" aria-labelledby="briefTitle"><div class="brief-head"><div class="detail-title"><h2 id="briefTitle">점령 · 포기 작전 순서</h2><button id="closeBrief" aria-label="순서 정보 닫기">닫기 ×</button></div><div id="briefSummary" class="brief-summary"></div><div class="brief-actions"><button id="shareBrief" class="primary" disabled>공유 · 이미지 저장</button><button id="previewBrief" disabled>이미지 미리보기</button><button id="downloadBrief" disabled>JPG 저장</button></div><div class="brief-pages" id="briefPages" hidden><label for="briefPage">이미지 페이지</label><select id="briefPage"></select></div><p class="brief-foot" id="briefStatus" role="status"></p></div><div class="brief-body"><div id="briefPreview" class="brief-preview" hidden><p>이미지를 길게 눌러 사진에 저장할 수도 있습니다. 아래 JPG 저장 버튼으로도 저장할 수 있습니다.</p><img id="briefImage" alt="작전 순서표 이미지"></div><div id="briefList" class="brief-list"></div></div></dialog><dialog id="occupationDialog" class="brief-dialog occupation-dialog" aria-labelledby="occupationTitle"><div class="brief-head"><div class="detail-title"><h2 id="occupationTitle">길드별 점령 정보</h2><button id="closeOccupation">닫기 ×</button></div><p class="occ-guide">길드를 하나 또는 여러 개 선택하세요. 선택된 길드만 원래 색상으로 강조됩니다.</p><div id="occButtons" class="occ-buttons"></div><div class="occ-actions"><button id="occAll">전체 선택</button><button id="occClear">선택 해제</button><span id="occSelection" class="occ-guide" role="status"></span></div></div><div class="brief-body"><div class="occ-map-frame"><div id="occMap" class="occ-map" aria-label="길드별 점령 지도"></div></div><p class="occ-guide">선택 외 영지: 무채색 · 불투명도 25% / 왕성은 항상 선명하게 표시</p><h3 class="occ-heading">점령지 구성 비교</h3><div id="occSummary" class="occ-summary"></div><div id="occStats"></div><p class="occ-guide">현재 지정된 점령 길드를 기준으로 레벨과 영지 종류별 수량을 집계합니다. 작전 순서의 예정 점령·포기는 집계에 반영되지 않습니다.</p></div></dialog><dialog id="exportDialog" class="brief-dialog export-dialog" aria-labelledby="exportTitle"><div class="brief-head"><div class="detail-title"><h2 id="exportTitle">지도 이미지 저장</h2><button id="closeExport" aria-label="지도 이미지 저장 닫기">닫기 ×</button></div><p class="occ-guide">저장 전에 원하는 길드와 표식을 선택하세요. 선택된 길드별 점령 상황으로도 저장할 수 있습니다.</p><div class="export-mode-row"><label class="export-pill"><input type="radio" name="exportMode" id="exportModeAll" value="all" checked> 전체 지도</label><label class="export-pill"><input type="radio" name="exportMode" id="exportModeFocus" value="focus"> 선택된 길드별 점령 상황</label></div><div class="occ-actions"><button id="expAllGuilds">길드 전체 선택</button><button id="expClearGuilds">길드 선택 해제</button><span id="expGuildStatus" class="occ-guide" role="status"></span></div><div id="expGuildButtons" class="occ-buttons"></div><div class="export-options"><label><input type="checkbox" id="expCoord" checked> 좌표</label><label><input type="checkbox" id="expArrow" checked> 점령 방향 화살표</label><label><input type="checkbox" id="expSeq" checked> 점령·포기 순번</label><label><input type="checkbox" id="expGuildName" checked> 길드명</label><label><input type="checkbox" id="expName" checked> 영지명</label><label><input type="checkbox" id="expBonus" checked> 점령 보너스</label></div><div class="brief-actions"><button id="shareExport" class="primary" disabled>공유 · 이미지 저장</button><button id="previewExport" disabled>이미지 미리보기</button><button id="downloadExport" disabled>JPG 저장</button></div><p class="brief-foot" id="exportStatus" role="status"></p></div><div class="brief-body"><div id="exportPreview" class="brief-preview" hidden><p>공유 메뉴를 사용할 수 없으면 아래 이미지를 길게 눌러 저장하세요.</p><img id="exportImage" alt="영지 전략 지도 이미지"></div></div></dialog><div id="toast" class="toast" role="status"></div>
+<aside class="side"><div class="mobile-detail" id="mobileDetail"><section class="side-section"><div class="detail-head"><h2>영지 편집</h2><button class="mobile-close" id="closeDetail">닫기</button></div><div id="details" class="empty">지도에서 영지를 선택하면 상세 정보와 편집 메뉴가 표시됩니다.</div></section></div><section class="side-section"><h2>좌표 검색</h2><div class="search-row"><input id="search" placeholder="예: 500:500" aria-label="좌표 검색"><button id="searchBtn">이동</button></div></section><section class="side-section"><div class="detail-title"><h2>작전 순서 <span class="count" id="seqCount"></span></h2><div class="row"><button id="openBriefSide">ⓘ 정보</button><button id="clearSeq" class="danger" style="font-size:11px;padding:5px 7px">전체 삭제</button></div></div><div class="legend" style="border:0;padding-top:0"><span class="legend-item"><span class="swatch" style="background:#a4f1b2"></span>점령</span><span class="legend-item"><span class="swatch" style="background:#ff9b9b"></span>포기</span></div><div id="seqList" class="seq-list"></div><p class="sub">위·아래 버튼으로 순서를 바꾸면 지도 번호도 자동 변경됩니다. 같은 영지를 점령한 뒤 포기하는 일정도 설정할 수 있습니다.</p></section></aside></main><dialog id="briefDialog" class="brief-dialog" aria-labelledby="briefTitle"><div class="brief-head"><div class="detail-title"><h2 id="briefTitle">점령 · 포기 작전 순서</h2><button id="closeBrief" aria-label="순서 정보 닫기">닫기 ×</button></div><div id="briefSummary" class="brief-summary"></div><div class="brief-actions"><button id="shareBrief" class="primary" disabled>공유 · 이미지 저장</button><button id="previewBrief" disabled>이미지 미리보기</button><button id="downloadBrief" disabled>JPG 저장</button></div><div class="brief-pages" id="briefPages" hidden><label for="briefPage">이미지 페이지</label><select id="briefPage"></select></div><p class="brief-foot" id="briefStatus" role="status"></p></div><div class="brief-body"><div id="briefPreview" class="brief-preview" hidden><p>이미지를 길게 눌러 사진에 저장할 수도 있습니다. 아래 JPG 저장 버튼으로도 저장할 수 있습니다.</p><img id="briefImage" alt="작전 순서표 이미지"></div><div id="briefList" class="brief-list"></div></div></dialog><dialog id="occupationDialog" class="brief-dialog occupation-dialog" aria-labelledby="occupationTitle"><div class="brief-head"><div class="detail-title"><h2 id="occupationTitle">길드별 점령 정보</h2><button id="closeOccupation">닫기 ×</button></div><p class="occ-guide">길드를 하나 또는 여러 개 선택하세요. 선택된 길드만 원래 색상으로 강조됩니다.</p><div id="occButtons" class="occ-buttons"></div><div class="occ-actions"><button id="occAll">전체 선택</button><button id="occClear">선택 해제</button><span id="occSelection" class="occ-guide" role="status"></span></div></div><div class="brief-body"><div class="occ-map-frame"><div id="occMap" class="occ-map" aria-label="길드별 점령 지도"></div></div><p class="occ-guide">선택 외 영지: 무채색 · 불투명도 25% / 왕성은 항상 선명하게 표시</p><h3 class="occ-heading">점령지 구성 비교</h3><div id="occSummary" class="occ-summary"></div><div id="occStats"></div><p class="occ-guide">현재 지정된 점령 길드를 기준으로 레벨과 영지 종류별 수량을 집계합니다. 작전 순서의 예정 점령·포기는 집계에 반영되지 않습니다.</p></div></dialog><dialog id="exportDialog" class="brief-dialog export-dialog" aria-labelledby="exportTitle"><div class="brief-head"><div class="detail-title"><h2 id="exportTitle">지도 이미지 저장</h2><button id="closeExport" aria-label="지도 이미지 저장 닫기">닫기 ×</button></div><p class="occ-guide">저장 전에 원하는 길드와 표식을 선택하세요. 선택된 길드별 점령 상황으로도 저장할 수 있습니다.</p><div class="export-mode-row"><label class="export-pill"><input type="radio" name="exportMode" id="exportModeAll" value="all" checked> 전체 지도</label><label class="export-pill"><input type="radio" name="exportMode" id="exportModeFocus" value="focus"> 선택된 길드별 점령 상황</label></div><div class="occ-actions"><button id="expAllGuilds">길드 전체 선택</button><button id="expClearGuilds">길드 선택 해제</button><span id="expGuildStatus" class="occ-guide" role="status"></span></div><div id="expGuildButtons" class="occ-buttons"></div><div class="export-options"><label><input type="checkbox" id="expCoord" checked> 좌표</label><label><input type="checkbox" id="expArrow" checked> 점령 방향 화살표</label><label><input type="checkbox" id="expSeq" checked> 점령·포기 순번</label><label><input type="checkbox" id="expGuildName" checked> 길드명</label><label><input type="checkbox" id="expName" checked> 영지명</label><label><input type="checkbox" id="expBonus" checked> 점령 보너스</label><label class="exp-dashboard-option"><input type="checkbox" id="expDashboard"> 길드별 점령 현황판 (지도 하단)</label></div><p id="expDashboardHint" class="occ-guide" hidden></p><div class="brief-actions"><button id="shareExport" class="primary" disabled>공유 · 이미지 저장</button><button id="previewExport" disabled>이미지 미리보기</button><button id="downloadExport" disabled>JPG 저장</button></div><p class="brief-foot" id="exportStatus" role="status"></p></div><div class="brief-body"><div id="exportPreview" class="brief-preview" hidden><p>공유 메뉴를 사용할 수 없으면 아래 이미지를 길게 눌러 저장하세요.</p><img id="exportImage" alt="영지 전략 지도 이미지"></div></div></dialog><div id="toast" class="toast" role="status"></div>
 <script>
 'use strict';
 const coords=[37,112,187,262,337,412,500,587,662,737,812,887,962];
@@ -121,7 +122,7 @@ function openBrief(){
 }
 function releaseBrief(){briefToken++;briefBlob=null;if(briefURL){URL.revokeObjectURL(briefURL);briefURL=null;}$('briefImage').removeAttribute('src');}
 function setBriefButtons(enabled){for(const id of ['shareBrief','previewBrief','downloadBrief'])$(id).disabled=!enabled;}
-function briefFilename(){const pages=Math.ceil(briefRows.length/BRIEF_PAGE_SIZE);return '영지전략지도-작전순서'+(pages>1?'-'+(Number($('briefPage').value)+1)+'of'+pages:'')+'.png';}
+function briefFilename(){const pages=Math.ceil(briefRows.length/BRIEF_PAGE_SIZE);return '영지전략지도-작전순서'+(pages>1?'-'+(Number($('briefPage').value)+1)+'of'+pages:'')+'.jpg';}
 function prepareBriefImage(){
   releaseBrief();setBriefButtons(false);$('briefPreview').hidden=true;
   if(!briefRows.length){$('briefStatus').textContent='작전 순서를 추가하면 이미지 저장이 활성화됩니다.';return;}
@@ -175,7 +176,7 @@ $('openOccupation').onclick=openOccupation;$('openOccupationMap').onclick=openOc
 // V6 map export: filtered JPG with guild focus mode.
 const exportDialog=$('exportDialog');
 const expSelected=new Set(),expChoices={};
-let exportBlob=null,exportURL=null;
+let exportBlob=null,exportURL=null,exportToken=0;
 for(const [g,color] of Object.entries(guilds)){
   const b=button('',()=>{if(expSelected.has(g))expSelected.delete(g);else expSelected.add(g);renderExportGuilds();},'occ-choice');
   b.style.setProperty('--g',color);
@@ -184,7 +185,7 @@ for(const [g,color] of Object.entries(guilds)){
   b.setAttribute('aria-pressed','false');
   $('expGuildButtons').append(b); expChoices[g]=b;
 }
-function releaseExport(){if(exportURL){URL.revokeObjectURL(exportURL);exportURL='';}exportBlob=null;$('exportImage').removeAttribute('src');$('exportPreview').hidden=true;$('shareExport').disabled=true;$('previewExport').disabled=true;$('downloadExport').disabled=true;}
+function releaseExport(){exportToken++;if(exportURL){URL.revokeObjectURL(exportURL);exportURL='';}exportBlob=null;$('exportImage').removeAttribute('src');$('exportPreview').hidden=true;$('shareExport').disabled=true;$('previewExport').disabled=true;$('downloadExport').disabled=true;}
 function renderExportGuilds(){
   const chosen=Object.keys(guilds).filter(g=>expSelected.has(g));
   for(const [g,b] of Object.entries(expChoices))b.setAttribute('aria-pressed',String(expSelected.has(g)));
@@ -201,14 +202,60 @@ function getExportOptions(){
     showGuildNames:$('expGuildName').checked,
     showNames:$('expName').checked,
     showBonus:$('expBonus').checked,
+    showDashboard:$('expDashboard').checked,
   };
+}
+// One row for every actual level/type in the map, including unoccupied types.
+function exportDashboardData(opts){
+  const chosen=Object.keys(guilds).filter(g=>opts.guilds.includes(g));
+  const columns=chosen.length?chosen:Object.keys(guilds);
+  const totals=Object.fromEntries(columns.map(g=>[g,0]));
+  const groups=new Map();
+  for(const t of tiles){
+    const key=t.level+'|'+t.name;
+    if(!groups.has(key))groups.set(key,{level:t.level,name:t.name,counts:Object.fromEntries(columns.map(g=>[g,0]))});
+    const owner=state.owners[t.id];
+    if(Object.hasOwn(totals,owner)){groups.get(key).counts[owner]++;totals[owner]++;}
+  }
+  const rows=[...groups.values()].sort((a,b)=>a.level-b.level||(a.name==='채굴 거점'?-1:b.name==='채굴 거점'?1:a.name.localeCompare(b.name,'ko')));
+  return {columns,rows,totals};
+}
+function drawExportDashboard(ctx,data,w,y,pad){
+  const {columns,rows,totals}=data, left=pad, labelW=360, width=w-2*pad, colW=(width-labelW)/columns.length, headH=76, rowH=64;
+  const font='-apple-system, BlinkMacSystemFont, "Noto Sans KR", "Malgun Gothic", sans-serif';
+  const txt=(str,x,y,size,color,weight='normal',align='left',max)=>{ctx.font=`${weight} ${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(String(str),x,y,max||width);};
+  ctx.save();
+  txt('길드별 점령 현황판',left,y+32,46,'#ffffff','bold');
+  txt('레벨 · 영지 종류별 수량 비교  |  현재 지정된 점령 길드 기준',left,y+77,27,'#afc1d5');
+  const ty=y+108;
+  ctx.fillStyle='#253449';ctx.fillRect(left,ty,labelW,headH);
+  txt('레벨 / 영지 종류',left+18,ty+headH/2,30,'#ffffff','bold');
+  columns.forEach((g,i)=>{const x=left+labelW+i*colW;ctx.fillStyle=guilds[g];ctx.fillRect(x,ty,colW,headH);txt(g,x+colW/2,ty+headH/2,32,'#ffffff','bold','center',colW-12);});
+  const paintRow=(r,i,isTotal=false)=>{
+    const ry=ty+headH+i*rowH;
+    ctx.fillStyle=isTotal?'#283a4e':i%2?'#1d2b3c':'#172333';ctx.fillRect(left,ry,width,rowH);
+    ctx.fillStyle='#334359';ctx.fillRect(left,ry,width,1);
+    if(!isTotal&&(i===0||rows[i-1].level!==r.level)){ctx.fillStyle='#6c819a';ctx.fillRect(left,ry,width,2);}
+    txt(isTotal?'총 점령지':`${r.level}레벨 ${r.name}`,left+18,ry+rowH/2,30,'#f1f5fa',isTotal?'bold':'normal','left',labelW-32);
+    const max=Math.max(...columns.map(g=>r.counts[g]));
+    columns.forEach((g,j)=>{const x=left+labelW+j*colW,n=r.counts[g],highlight=columns.length>1&&n>0&&n===max;
+      if(highlight){ctx.fillStyle='#254b42';ctx.fillRect(x+1,ry+2,colW-2,rowH-3);}
+      ctx.fillStyle='#334359';ctx.fillRect(x,ry,1,rowH);
+      txt(n+'개',x+colW/2,ry+rowH/2,32,n===0?'#90a2b6':highlight?'#a4f1b2':'#ffffff',isTotal||highlight?'bold':'normal','center',colW-8);
+    });
+  };
+  rows.forEach((r,i)=>paintRow(r,i));paintRow({counts:totals},rows.length,true);
+  txt('초록색 강조: 해당 항목 최다 점령  ·  0개 항목도 표시  ·  예정된 점령/포기 순서는 미반영',left,ty+headH+(rows.length+1)*rowH+32,24,'#a6b7ca');
+  ctx.restore();
 }
 function drawMapCanvas(opts={}){
   const cell=160,axis=48,pad=28,top=136,side=13*cell;
   const footer=110;
+  const dashboard=opts.showDashboard?exportDashboardData(opts):null;
+  const dashboardHeight=dashboard?108+76+(dashboard.rows.length+1)*64+70:0;
   const canvas=document.createElement('canvas');
   canvas.width=side+axis+pad*2;
-  canvas.height=side+top+axis+footer;
+  canvas.height=side+top+axis+footer+dashboardHeight;
   const ctx=canvas.getContext('2d');
   const w=canvas.width,h=canvas.height,ox=pad+axis,oy=top+axis;
   ctx.fillStyle='#101722';ctx.fillRect(0,0,w,h);
@@ -217,7 +264,7 @@ function drawMapCanvas(opts={}){
   const subtitle=opts.mode==='focus'&&opts.guilds.length?`선택 길드 점령 상황  |  ${opts.guilds.join(', ')}`:'전체 지도';
   ctx.fillText(`13 × 13  |  169개 영지  |  ${subtitle}`,pad,75);
   const filterLines=[];
-  if(opts.showCoords)filterLines.push('좌표'); if(opts.showArrows)filterLines.push('화살표'); if(opts.showSeq)filterLines.push('순번'); if(opts.showGuildNames)filterLines.push('길드명'); if(opts.showNames)filterLines.push('영지명'); if(opts.showBonus)filterLines.push('보너스');
+  if(opts.showCoords)filterLines.push('좌표'); if(opts.showArrows)filterLines.push('화살표'); if(opts.showSeq)filterLines.push('순번'); if(opts.showGuildNames)filterLines.push('길드명'); if(opts.showNames)filterLines.push('영지명'); if(opts.showBonus)filterLines.push('보너스'); if(opts.showDashboard)filterLines.push('점령 현황판');
   ctx.fillText(`표시 항목: ${filterLines.join(' · ')||'없음'}`,pad,103);
   let lx=pad,ly=128; ctx.font='bold 18px sans-serif';
   const legendGuilds=(opts.mode==='focus'&&opts.guilds.length)?opts.guilds:Object.keys(guilds);
@@ -230,7 +277,7 @@ function drawMapCanvas(opts={}){
     const x=ox+t.col*cell,y=oy+t.row*cell; const g=state.owners[t.id]; const active=!focus||(g&&focus.has(g)); const royal=t.level===7;
     ctx.save();
     if(focus&&!active&&!royal)ctx.globalAlpha=.25;
-    ctx.fillStyle=royal&&!g?ROYAL_COLOR:(g?guilds[g]:EMPTY_COLOR);
+    ctx.fillStyle=focus&&!active?(royal?ROYAL_COLOR:EMPTY_COLOR):(g?guilds[g]:royal?ROYAL_COLOR:EMPTY_COLOR);
     ctx.fillRect(x,y,cell,cell);
     ctx.strokeStyle='#77879d';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,cell-1,cell-1);
     const textDark=focus&&!active&&!royal;
@@ -247,22 +294,25 @@ function drawMapCanvas(opts={}){
   if(opts.showSeq)for(const t of tiles){const arr=marks[t.id]||[];arr.forEach((a,i)=>{const x=ox+t.col*cell+cell-15-(i%3)*26,y=oy+t.row*cell+15+Math.floor(i/3)*26;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fillStyle=a.type==='drop'?'#ff9b9b':'#a4f1b2';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=1.5;ctx.stroke();ctx.font='bold 14px sans-serif';ctx.fillStyle='#162321';ctx.textAlign='center';ctx.fillText(a.n,x,y+1);});}
   ctx.textAlign='left';ctx.font='bold 20px sans-serif';ctx.fillStyle='#a4f1b2';ctx.fillText('● 점령',pad,oy+side+32);ctx.fillStyle='#ff9b9b';ctx.fillText('● 포기',pad+110,oy+side+32);ctx.fillStyle='#ffdf3b';ctx.fillText('→ 점령 방향',pad+220,oy+side+32);
   if(focus){ctx.fillStyle='#a6b7ca';ctx.font='18px sans-serif';ctx.fillText('선택 외 영지는 투명도 25%로 표시',pad,oy+side+66);} 
+  if(dashboard)drawExportDashboard(ctx,dashboard,w,oy+side+footer,pad);
   return canvas;
 }
 function prepareExportImage(){
+  const wasVisible=!$('exportPreview').hidden;
   releaseExport();
-  const opts=getExportOptions();
+  const token=exportToken,opts=getExportOptions();
+  const hint=$('expDashboardHint');hint.hidden=!opts.showDashboard;hint.textContent=opts.guilds.length?'현황판 비교 대상: '+Object.keys(guilds).filter(g=>expSelected.has(g)).join(' · ')+' (현재 점령 기준)':'현황판 비교 대상: 전체 10개 길드 (길드를 선택하면 선택한 길드만 비교)';
   if(opts.mode==='focus'&&!opts.guilds.length){$('exportStatus').textContent='선택된 길드별 점령 상황으로 저장하려면 길드를 1개 이상 선택하세요.';return;}
   $('exportStatus').textContent='지도 이미지 생성 중…';
   const canvas=drawMapCanvas(opts);
-  canvas.toBlob(blob=>{if(!blob){$('exportStatus').textContent='이미지 생성 실패';return;} exportBlob=blob; exportURL=URL.createObjectURL(blob); $('exportImage').src=exportURL; $('shareExport').disabled=false; $('previewExport').disabled=false; $('downloadExport').disabled=false; $('exportStatus').textContent='JPG 이미지가 준비되었습니다. 공유 또는 저장할 수 있습니다.';},'image/jpeg',0.94);
+  canvas.toBlob(blob=>{if(token!==exportToken)return;if(!blob){$('exportStatus').textContent='이미지 생성 실패';return;} exportBlob=blob; exportURL=URL.createObjectURL(blob); $('exportImage').src=exportURL; $('exportPreview').hidden=!wasVisible; $('shareExport').disabled=false; $('previewExport').disabled=false; $('downloadExport').disabled=false; $('exportStatus').textContent='JPG 이미지가 준비되었습니다. 공유 또는 저장할 수 있습니다.';},'image/jpeg',0.94);
 }
-function exportFilename(){const opts=getExportOptions(); const suffix=opts.mode==='focus'&&opts.guilds.length?'-'+opts.guilds.join('-'):'-전체'; return '영지전략지도'+suffix+'.jpg';}
+function exportFilename(){const opts=getExportOptions(); const suffix=opts.mode==='focus'&&opts.guilds.length?'-'+opts.guilds.join('-'):'-전체'; return '영지전략지도'+suffix+(opts.showDashboard?'-점령현황판':'')+'.jpg';}
 function openExport(){prepareExportImage(); exportDialog.showModal(); exportDialog.scrollTop=0;}
 $('openExport').onclick=openExport; $('closeExport').onclick=()=>exportDialog.close(); exportDialog.addEventListener('close',releaseExport);
 $('expAllGuilds').onclick=()=>{for(const g of Object.keys(guilds))expSelected.add(g); renderExportGuilds();};
 $('expClearGuilds').onclick=()=>{expSelected.clear(); renderExportGuilds();};
-for(const id of ['exportModeAll','exportModeFocus','expCoord','expArrow','expSeq','expGuildName','expName','expBonus']) $(id).onchange=prepareExportImage;
+for(const id of ['exportModeAll','exportModeFocus','expCoord','expArrow','expSeq','expGuildName','expName','expBonus','expDashboard']) $(id).onchange=prepareExportImage;
 $('previewExport').onclick=()=>{$('exportPreview').hidden=!$('exportPreview').hidden;};
 $('downloadExport').onclick=()=>{if(exportBlob)download(exportBlob,exportFilename());};
 $('shareExport').onclick=async()=>{if(!exportBlob)return; const file=new File([exportBlob],exportFilename(),{type:'image/jpeg'}); if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]}); return;}catch(e){if(e.name==='AbortError')return;}} $('exportPreview').hidden=false; $('exportStatus').textContent='공유 메뉴를 사용할 수 없어 이미지를 표시했습니다. 길게 눌러 저장하거나 JPG 저장을 이용하세요.';};
